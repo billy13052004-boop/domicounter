@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Skor Domino Relox</title>
+    <style>
+        :root {
+            --primary: #1e272e;
+            --accent: #0fb9b1;
+            --win-bg: #f7b731;
+            --danger: #eb3b5a;
+            --bg: #f1f2f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            color: var(--primary);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .cp-container {
+            text-align: center;
+            background: #e8f8f5;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px dashed var(--accent);
+            font-weight: bold;
+        }
+
+        .cp-container input {
+            width: 80px;
+            padding: 5px;
+            font-weight: bold;
+            text-align: center;
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .player-row {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .player-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .player-name-input {
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: none;
+            background: transparent;
+            color: var(--primary);
+            width: 90%;
+            margin-bottom: 2px;
+            border-bottom: 1px dashed #ccc;
+            padding: 2px 0;
+        }
+
+        .player-name-input:focus {
+            outline: none;
+            border-bottom: 1px solid var(--accent);
+        }
+
+        .player-wins {
+            font-size: 0.8rem;
+            color: #fff;
+            background: var(--win-bg);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .player-score {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--accent);
+            width: 70px;
+            text-align: center;
+        }
+
+        .player-input {
+            width: 80px;
+        }
+
+        .player-input input {
+            width: 100%;
+            padding: 12px 5px;
+            font-size: 1.1rem;
+            text-align: center;
+            border: 2px solid #d1d8e0;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        
+        .player-input input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .btn-save {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-save:active {
+            transform: scale(0.98);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            font-size: 0.9rem;
+            padding: 10px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        th, td {
+            padding: 8px 4px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .match-divider {
+            background-color: var(--win-bg);
+            color: #000;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .btn-del {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 2px 5px;
+        }
+        
+        .btn-del:active {
+            transform: scale(0.8);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h3>Skor Domino</h3>
+        <div class="cp-container">
+            Target Check Point: <input type="number" id="checkpoint-val" value="100" onchange="saveToLocal()">
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 5px;">Papan Skor</h3>
+        <p style="text-align:center; font-size:0.8rem; color:#777; margin-top:0;"></p>
+        
+        <div id="players-container"></div>
+
+        <button class="btn btn-save" onclick="saveRound()">Simpan Ronde</button>
+        <button class="btn btn-danger" onclick="resetAll()">Reset Seluruh Permainan</button>
+    </div>
+
+    <div class="card">
+        <h3>Riwayat Ronde</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>R</th>
+                        <th id="th-0">P1</th>
+                        <th id="th-1">P2</th>
+                        <th id="th-2">P3</th>
+                        <th id="th-3">P4</th>
+                        <th>⚙️</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let players = [
+        { name: "Pemain 1", score: 0, wins: 0 },
+        { name: "Pemain 2", score: 0, wins: 0 },
+        { name: "Pemain 3", score: 0, wins: 0 },
+        { name: "Pemain 4", score: 0, wins: 0 }
+    ];
+    let roundCount = 0;
+    let matchCount = 1;
+    let historyData = []; // Menyimpan state riwayat
+
+    // Menyimpan data berformat baru ke localStorage
+    function saveToLocal() {
+        const data = {
+            players: players,
+            roundCount: roundCount,
+            matchCount: matchCount,
+            checkpoint: document.getElementById('checkpoint-val').value,
+            historyData: historyData
+        };
+        localStorage.setItem('dominoData_v8', JSON.stringify(data));
+    }
+
+    // Memuat data
+    function loadFromLocal() {
+        const savedData = localStorage.getItem('dominoData_v8');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            players = data.players;
+            roundCount = data.roundCount;
+            matchCount = data.matchCount;
+            historyData = data.historyData || [];
+            document.getElementById('checkpoint-val').value = data.checkpoint || 100;
+        }
+        renderPlayers();
+        renderHistory();
+    }
+
+    function renderPlayers() {
+        const container = document.getElementById('players-container');
+        container.innerHTML = '';
+        
+        players.forEach((p, i) => {
+            container.innerHTML += `
+                <div class="player-row">
+                    <div class="player-info">
+                        <input type="text" class="player-name-input" value="${p.name}" onchange="updateName(${i}, this.value)" placeholder="Nama">
+                        <span class="player-wins">🏆 Menang: ${p.wins}x</span>
+                    </div>
+                    <div class="player-score" id="score-${i}">${p.score}</div>
+                    <div class="player-input">
+                        <input type="number" id="input-${i}" placeholder="+ Poin" onkeydown="checkEnter(event)">
+                    </div>
+                </div>
+            `;
+            const th = document.getElementById(`th-${i}`);
+            if(th) th.innerText = p.name;
+        });
+    }
+
+    function renderHistory() {
+        const tbody = document.getElementById('history-body');
+        tbody.innerHTML = ''; // Kosongkan tabel
+        
+        historyData.forEach(item => {
+            const row = tbody.insertRow(-1); // Tambah di paling bawah (karena array sudah diurutkan dari terbaru ke terlama)
+            if (item.type === 'match') {
+                const cell = row.insertCell(0);
+                cell.colSpan = 6;
+                cell.className = 'match-divider';
+                cell.innerText = item.text;
+            } else {
+                row.insertCell(0).innerText = `R${item.roundNum}`;
+                for(let i=0; i<4; i++) {
+                    let cell = row.insertCell(i+1);
+                    if(item.points[i] > 0) {
+                        cell.innerText = `+${item.points[i]}`;
+                        cell.style.color = "var(--accent)";
+                        cell.style.fontWeight = "bold";
+                    } else {
+                        cell.innerText = "-";
+                        cell.style.color = "#ccc";
+                    }
+                }
+                let delCell = row.insertCell(5);
+                delCell.innerHTML = `<button class="btn-del" onclick="deleteRound(${item.id})">❌</button>`;
+            }
+        });
+    }
+
+    function checkEnter(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            saveRound();
+        }
+    }
+
+    function updateName(index, newName) {
+        players[index].name = newName.trim() || `Pemain ${index+1}`;
+        const th = document.getElementById(`th-${index}`);
+        if(th) th.innerText = players[index].name;
+        saveToLocal();
+    }
+
+    function saveRound() {
+        const cp = parseInt(document.getElementById('checkpoint-val').value) || 100;
+        let pointsAdded = [0, 0, 0, 0];
+        let someoneScored = false;
+
+        for(let i=0; i<4; i++) {
+            let inputEl = document.getElementById(`input-${i}`);
+            let val = parseInt(inputEl.value) || 0;
+            if (val > 0) someoneScored = true;
+            pointsAdded[i] = val;
+            players[i].score += val;
+        }
+
+        if (!someoneScored) {
+            alert("Masukkan poin pemain yang menang!");
+            return;
+        }
+
+        // Kosongkan input setelah sukses
+        for(let i=0; i<4; i++) {
+            document.getElementById(`input-${i}`).value = '';
+        }
+
+        roundCount++;
+        
+        // Simpan data ronde ke history array
+        const roundItem = {
+            id: Date.now(),
+            type: 'round',
+            roundNum: roundCount,
+            points: [...pointsAdded]
+        };
+        historyData.unshift(roundItem); // Tambah ke urutan teratas
+
+        // Cek Checkpoint
+        let checkpointWinner = -1;
+        for(let i=0; i<4; i++) {
+            if (players[i].score >= cp) {
+                checkpointWinner = i;
+                break;
+            }
+        }
+
+        if (checkpointWinner !== -1) {
+            players[checkpointWinner].wins += 1;
+            alert(`🎉 ${players[checkpointWinner].name} menang Match ini!\nSkor kembali ke 0.`);
+            
+            const matchItem = {
+                id: Date.now() + 1,
+                type: 'match',
+                text: `🏆 MATCH ${matchCount} SELESAI: ${players[checkpointWinner].name} 🏆`
+            };
+            historyData.unshift(matchItem);
+
+            players.forEach(p => p.score = 0);
+            matchCount++;
+            roundCount = 0;
+        }
+
+        renderPlayers();
+        renderHistory();
+        saveToLocal();
+    }
+
+    function deleteRound(id) {
+        if (!confirm("Hapus ronde ini?\n\nCatatan: Skor yang sudah masuk ke pemain dari ronde ini akan dikurangi kembali.")) {
+            return;
+        }
+
+        const index = historyData.findIndex(item => item.id === id);
+        if (index !== -1) {
+            const itemToDelete = historyData[index];
+            
+            // Kurangi skor pemain
+            for(let i=0; i<4; i++) {
+                players[i].score -= itemToDelete.points[i];
+                // Pastikan skor tidak minus jika terjadi keanehan
+                if(players[i].score < 0) {
+                    players[i].score = 0;
+                }
+            }
+
+            // Hapus dari array
+            historyData.splice(index, 1);
+            
+            renderPlayers();
+            renderHistory();
+            saveToLocal();
+        }
+    }
+
+    function resetAll() {
+        if(confirm("Yakin ingin menghapus seluruh data?")) {
+            localStorage.removeItem('dominoData_v8');
+            location.reload();
+        }
+    }
+
+    window.onload = loadFromLocal;
+</script>
+
+</body>
+</html>
